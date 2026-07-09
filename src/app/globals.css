@@ -1,26 +1,327 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-public-sans);
+  --font-serif: var(--font-fraunces);
+  --font-mono: var(--font-plex-mono);
+  --font-heading: var(--font-serif);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  /* Registre — tons additionnels non couverts par les slots shadcn */
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-rule-strong: var(--rule-strong);
+  --color-gold-dark: var(--gold-dark);
+  --color-gold-wash: var(--gold-wash);
+  --color-olive-wash: var(--olive-wash);
+  --color-brick-wash: var(--brick-wash);
+  --color-slate: var(--slate);
+  --color-slate-wash: var(--slate-wash);
+  --color-garance: var(--garance);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.7);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.3);
+  --radius-2xl: calc(var(--radius) * 1.6);
+  --radius-3xl: calc(var(--radius) * 2);
+  --radius-4xl: calc(var(--radius) * 2.4);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --font-fraunces: "Fraunces Variable", ui-serif, Georgia, serif;
+  --font-public-sans: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-plex-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Le registre — trois plans de papier distincts */
+  --background: #eae4d6; /* paper-deep : le bureau */
+  --foreground: #2b2620; /* encre — jamais noir pur */
+  --card: #fbf8f0; /* paper-page : les cartes sont des pages */
+  --card-foreground: #2b2620;
+  --popover: #fbf8f0;
+  --popover-foreground: #2b2620;
+  --primary: #a87b1f; /* or — le seul accent d'action */
+  --primary-foreground: #fdfaf2;
+  --secondary: #5a6b3c; /* olive — statut payé/validé uniquement */
+  --secondary-foreground: #fbf8f0;
+  --muted: #f3efe3; /* paper-inset : champs en creux */
+  --muted-foreground: #6e6656; /* ink-soft */
+  --accent: #f4e9cf; /* wash or, pour les survols */
+  --accent-foreground: #2b2620;
+  --destructive: #a6402d; /* brique — retard/erreur */
+  --destructive-foreground: #fbf8f0;
+  --border: #d9d2c0; /* filet standard */
+  --input: #d9d2c0;
+  --ring: #a87b1f;
+  --chart-1: #a87b1f;
+  --chart-2: #5a6b3c;
+  --chart-3: #a6402d;
+  --chart-4: #5c6470;
+  --chart-5: #8a6417;
+  --radius: 0.2rem;
+  --sidebar: #eae4d6;
+  --sidebar-foreground: #2b2620;
+  --sidebar-primary: #a87b1f;
+  --sidebar-primary-foreground: #fdfaf2;
+  --sidebar-accent: #fbf8f0;
+  --sidebar-accent-foreground: #2b2620;
+  --sidebar-border: #d9d2c0;
+  --sidebar-ring: #a87b1f;
+
+  /* Tons additionnels */
+  --ink-soft: #6e6656;
+  --ink-faint: #9b927e;
+  --rule-strong: #b8ae96;
+  --gold-dark: #8a6417;
+  --gold-wash: #f4e9cf;
+  --olive-wash: #edf0e2;
+  --brick-wash: #f6e7e2;
+  --slate: #5c6470;
+  --slate-wash: #e9ebee;
+  --garance: #b5443c; /* rouge des marges de cahier et du signet */
+}
+
+.dark {
+  /* Registre de nuit — même logique de plans, encre inversée */
+  --background: #1e1912;
+  --foreground: #ede6d8;
+  --card: #29231b;
+  --card-foreground: #ede6d8;
+  --popover: #29231b;
+  --popover-foreground: #ede6d8;
+  --primary: #d9a24b;
+  --primary-foreground: #1e1912;
+  --secondary: #7c8f58;
+  --secondary-foreground: #1e1912;
+  --muted: #241e17;
+  --muted-foreground: #a79c89;
+  --accent: #332b20;
+  --accent-foreground: #ede6d8;
+  --destructive: #c15f4c;
+  --destructive-foreground: #1e1912;
+  --border: #3a3226;
+  --input: #3a3226;
+  --ring: #d9a24b;
+  --chart-1: #d9a24b;
+  --chart-2: #7c8f58;
+  --chart-3: #c15f4c;
+  --chart-4: #9aa3af;
+  --chart-5: #b9832e;
+  --sidebar: #1e1912;
+  --sidebar-foreground: #ede6d8;
+  --sidebar-primary: #d9a24b;
+  --sidebar-primary-foreground: #1e1912;
+  --sidebar-accent: #29231b;
+  --sidebar-accent-foreground: #ede6d8;
+  --sidebar-border: #3a3226;
+  --sidebar-ring: #d9a24b;
+
+  --ink-soft: #a79c89;
+  --ink-faint: #8a8067;
+  --rule-strong: #4a4030;
+  --gold-dark: #b9832e;
+  --gold-wash: #3a2e1a;
+  --olive-wash: #2b3324;
+  --brick-wash: #3a241e;
+  --slate: #9aa3af;
+  --slate-wash: #262b33;
+  --garance: #c15f4c;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* Grain papier — presque invisible, casse l'aplat numérique */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.17 0 0 0 0 0.15 0 0 0 0 0.12 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  html {
+    @apply font-sans;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-serif;
+    font-feature-settings: "ss02" 1;
+  }
+  table,
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 }
 
-body {
-  background: var(--background);
+@layer utilities {
+  /* Séparateur "coupon détachable" — remplace les hairlines froides */
+  .divider-dashed {
+    border-style: dashed;
+    border-color: var(--border);
+  }
+}
+
+/* ==========================================================================
+   TAMPON ENCREUR — la signature du produit
+   ========================================================================== */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  padding: 0.2rem 0.75rem 0.25rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  border: 1.5px solid currentColor;
+  box-shadow: inset 0 0 0 1px var(--card), inset 0 0 0 2px currentColor;
+  background: var(--card);
+  /* bord d'encre irrégulier — filtre défini dans layout.tsx */
+  filter: url(#ink-edge);
+  transform: rotate(var(--rot, 0deg));
+  animation: stamp-in 0.3s cubic-bezier(0.2, 0.7, 0.3, 1.1) both;
+}
+.stamp--olive {
+  color: var(--secondary);
+  background: var(--olive-wash);
+  box-shadow: inset 0 0 0 1px var(--olive-wash), inset 0 0 0 2px currentColor;
+}
+.stamp--brique {
+  color: var(--destructive);
+  background: var(--brick-wash);
+  box-shadow: inset 0 0 0 1px var(--brick-wash), inset 0 0 0 2px currentColor;
+}
+.stamp--ardoise {
+  color: var(--slate);
+  background: var(--slate-wash);
+  box-shadow: inset 0 0 0 1px var(--slate-wash), inset 0 0 0 2px currentColor;
+}
+.stamp--ocre {
+  color: var(--primary);
+  background: var(--gold-wash);
+  box-shadow: inset 0 0 0 1px var(--gold-wash), inset 0 0 0 2px currentColor;
+}
+.stamp--encre {
+  color: var(--ink-faint);
+  border-style: dashed;
+  border-width: 1px;
+  box-shadow: none;
+  background: transparent;
+  font-style: normal;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.28rem 0.7rem;
+  border-radius: var(--radius);
+}
+
+/* ==========================================================================
+   FINITION — la matière du registre
+   ========================================================================== */
+::selection {
+  background: var(--gold-wash);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Le signet — ruban marque-page sur l'entrée de nav active */
+.nav-signet {
+  position: relative;
+}
+.nav-signet[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: -0.8rem;
+  top: -0.35rem;
+  bottom: -0.35rem;
+  width: 5px;
+  background: var(--garance);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 5px), 0 100%);
+}
+
+/* La fiche cartonnée — l'onglet d'intercalaire des fiches client */
+.fiche {
+  position: relative;
+}
+.fiche::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 18px;
+  width: 46px;
+  height: 3px;
+  background: var(--rule-strong);
+  border-radius: 0 0 2px 2px;
+}
+
+/* La marge rouge — trait vertical des cahiers, sur les listes du registre */
+.ruled {
+  position: relative;
+}
+.ruled::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 17px;
+  width: 1px;
+  background: var(--garance);
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--rot, 0deg)) scale(1.55);
+  }
+  62% {
+    opacity: 1;
+    transform: rotate(var(--rot, 0deg)) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(var(--rot, 0deg)) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp {
+    animation: none !important;
+  }
 }

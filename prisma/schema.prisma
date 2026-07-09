@@ -1,0 +1,201 @@
+// Prisma schema — ERP micro-entrepreneur (core billing loop MVP)
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ActiviteType {
+  VENTE_MARCHANDISES // plafond 188 700 € (BIC vente/hébergement)
+  PRESTATION_BIC // plafond 77 700 € (BIC services)
+  PRESTATION_BNC // plafond 77 700 € (BNC)
+}
+
+enum DevisStatut {
+  BROUILLON
+  ENVOYE
+  ACCEPTE
+  REFUSE
+  EXPIRE
+}
+
+enum FactureStatut {
+  NON_PAYE
+  PARTIELLEMENT_PAYE
+  PAYE
+  EN_RETARD
+  ANNULEE
+}
+
+enum ModePaiement {
+  VIREMENT
+  CARTE
+  CHEQUE
+  ESPECES
+  PRELEVEMENT
+  AUTRE
+}
+
+model Entreprise {
+  id             String       @id @default(cuid())
+  nom            String
+  adresse        String?
+  siret          String?
+  email          String?
+  telephone      String?
+  iban           String?
+  bic            String?
+  logoUrl        String?
+  activiteType   ActiviteType @default(PRESTATION_BIC)
+  tvaApplicable  Boolean      @default(false)
+  mentionsLegales String?
+  conditionsGenerales String?
+  prochainNumeroDevis   Int   @default(1)
+  prochainNumeroFacture Int   @default(1)
+  anneeExercice  Int          @default(dbgenerated("EXTRACT(year FROM now())::int"))
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Client {
+  id        String   @id @default(cuid())
+  nom       String
+  prenom    String?
+  societe   String?
+  siret     String?
+  tva       String?
+  adresse   String?
+  telephone String?
+  email     String?
+  siteWeb   String?
+  notes     String?
+  archive   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  devis    Devis[]
+  factures Facture[]
+}
+
+model Produit {
+  id          String   @id @default(cuid())
+  nom         String
+  reference   String?
+  prix        Decimal  @db.Decimal(12, 2)
+  unite       String?
+  description String?
+  categorie   String?
+  archive     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  lignesDevis   LigneDevis[]
+  lignesFacture LigneFacture[]
+}
+
+model Devis {
+  id           String      @id @default(cuid())
+  numero       String      @unique // ex: 2026-D-0001
+  date         DateTime    @default(now())
+  dateValidite DateTime?
+  statut       DevisStatut @default(BROUILLON)
+  notes        String?
+  signatureUrl String?
+  signeAt      DateTime?
+  corbeille    Boolean     @default(false)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  client   Client @relation(fields: [clientId], references: [id])
+  clientId String
+
+  lignes  LigneDevis[]
+  facture Facture? // devis transformé en facture
+}
+
+model LigneDevis {
+  id          String  @id @default(cuid())
+  designation String
+  quantite    Decimal @db.Decimal(12, 2)
+  prixUnitaire Decimal @db.Decimal(12, 2)
+  remise      Decimal @default(0) @db.Decimal(5, 2) // %
+  ordre       Int     @default(0)
+
+  devis   Devis  @relation(fields: [devisId], references: [id], onDelete: Cascade)
+  devisId String
+
+  produit   Produit? @relation(fields: [produitId], references: [id])
+  produitId String?
+}
+
+model Facture {
+  id             String        @id @default(cuid())
+  numero         String        @unique // ex: 2026-0001, chronologique, immuable
+  date           DateTime      @default(now())
+  echeance       DateTime?
+  modePaiement   ModePaiement?
+  statut         FactureStatut @default(NON_PAYE)
+  tvaApplicable  Boolean       @default(false)
+  mentionTva     String? // "TVA non applicable, art. 293 B du CGI" si applicable
+  penalitesRetard String?
+  indemniteForfaitaire Boolean @default(false) // 40€ B2B uniquement
+  annulee        Boolean       @default(false)
+  corbeille      Boolean       @default(false) // archivage (non destructif, numéro/données conservés)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  client   Client @relation(fields: [clientId], references: [id])
+  clientId String
+
+  devis   Devis?  @relation(fields: [devisId], references: [id])
+  devisId String? @unique
+
+  lignes    LigneFacture[]
+  paiements Paiement[]
+  avoirs    Avoir[]
+}
+
+model LigneFacture {
+  id          String  @id @default(cuid())
+  designation String
+  quantite    Decimal @db.Decimal(12, 2)
+  prixUnitaire Decimal @db.Decimal(12, 2)
+  remise      Decimal @default(0) @db.Decimal(5, 2) // %
+  tauxTva     Decimal @default(0) @db.Decimal(5, 2)
+  ordre       Int     @default(0)
+
+  facture   Facture @relation(fields: [factureId], references: [id], onDelete: Cascade)
+  factureId String
+
+  produit   Produit? @relation(fields: [produitId], references: [id])
+  produitId String?
+}
+
+model Paiement {
+  id        String       @id @default(cuid())
+  date      DateTime     @default(now())
+  montant   Decimal      @db.Decimal(12, 2)
+  mode      ModePaiement
+  reference String?
+  createdAt DateTime     @default(now())
+
+  facture   Facture @relation(fields: [factureId], references: [id], onDelete: Cascade)
+  factureId String
+}
+
+model Avoir {
+  id        String   @id @default(cuid())
+  numero    String   @unique // ex: 2026-A-0001
+  date      DateTime @default(now())
+  montant   Decimal  @db.Decimal(12, 2)
+  total     Boolean  @default(false) // avoir total ou partiel
+  motif     String?
+  createdAt DateTime @default(now())
+
+  facture   Facture @relation(fields: [factureId], references: [id])
+  factureId String
+}
