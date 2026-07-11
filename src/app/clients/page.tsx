@@ -73,14 +73,14 @@ export default async function ClientsPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-end justify-between gap-3 border-b border-border pb-5">
         <div>
-          <h1 className="text-3xl">Clients</h1>
-          <p className="text-sm text-muted-foreground">
+          <div className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-faint">
             {total} client{total > 1 ? "s" : ""}
-          </p>
+          </div>
+          <h1 className="text-3xl">Clients</h1>
         </div>
-        <Button asChild size="sm">
+        <Button asChild>
           <Link href="/clients/nouveau">
             <Plus className="size-4" />
             Nouveau

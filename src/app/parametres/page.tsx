@@ -12,12 +12,11 @@ export default async function ParametresPage() {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="border-b border-border pb-5">
+        <div className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-faint">
+          Informations reprises sur vos devis et factures
+        </div>
         <h1 className="text-3xl">Paramètres</h1>
-        <p className="text-sm text-muted-foreground">
-          Informations de votre micro-entreprise, utilisées sur devis et
-          factures.
-        </p>
       </div>
       <EntrepriseForm entreprise={entreprise} />
       <ModelesSection

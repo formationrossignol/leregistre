@@ -128,11 +128,11 @@ export default async function ImprimerFacturePage({
                 <td className="py-2.5 text-right font-mono tabular-nums">{Number(l.quantite)}</td>
                 <td className="py-2.5 text-right"><Money value={l.prixUnitaire} /></td>
                 <td className="py-2.5 text-right font-mono tabular-nums text-ink-soft">
-                  {Number(l.remise) > 0 ? `${Number(l.remise)}%` : "—"}
+                  {Number(l.remise) > 0 ? `${Number(l.remise)}%` : "–"}
                 </td>
                 {totalTVA > 0 && (
                   <td className="py-2.5 text-right font-mono tabular-nums text-ink-soft">
-                    {Number(l.tauxTva) > 0 ? `${Number(l.tauxTva)}%` : "—"}
+                    {Number(l.tauxTva) > 0 ? `${Number(l.tauxTva)}%` : "–"}
                   </td>
                 )}
                 <td className="py-2.5 text-right">

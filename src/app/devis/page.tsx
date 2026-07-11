@@ -16,6 +16,7 @@ import {
 import { StampBadge } from "@/components/stamp-badge";
 import { Money } from "@/components/money";
 import { SearchBar } from "@/components/search-bar";
+import { FilterChips } from "@/components/filter-chips";
 import { PaginationBar, PAGE_SIZE } from "@/components/pagination-bar";
 import { RowMenu } from "@/components/row-menu";
 import { ViewToggle } from "@/components/view-toggle";
@@ -38,18 +39,28 @@ const ORDER_BY: Record<(typeof SORT_VALUES)[number], { date?: "asc" | "desc"; nu
   numero: { numero: "desc" },
 };
 
+const STATUT_FILTRES = [
+  { value: "tous", label: "Tous" },
+  { value: "ENVOYE", label: "Envoyés" },
+  { value: "ACCEPTE", label: "Acceptés" },
+  { value: "EXPIRE", label: "Expirés" },
+];
+
 export default async function DevisPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; page?: string; view?: string; sort?: string }>;
+  searchParams: Promise<{ q?: string; page?: string; view?: string; sort?: string; statut?: string }>;
 }) {
-  const { q, page: pageParam, view: viewParam, sort: sortParam } = await searchParams;
+  const { q, page: pageParam, view: viewParam, sort: sortParam, statut } = await searchParams;
   const page = Math.max(1, Number(pageParam) || 1);
   const view = getView(viewParam, "liste");
   const sort = parseSort(sortParam, SORT_VALUES, "recent");
 
+  const statutValide = STATUT_FILTRES.some((f) => f.value === statut) ? statut : undefined;
+
   const where = {
     corbeille: false,
+    ...(statutValide ? { statut: statutValide as "ENVOYE" | "ACCEPTE" | "EXPIRE" } : {}),
     ...(q
       ? {
           OR: [
@@ -79,18 +90,21 @@ export default async function DevisPage({
     if (q) params.set("q", q);
     if (viewParam) params.set("view", viewParam);
     if (sortParam) params.set("sort", sortParam);
+    if (statut) params.set("statut", statut);
     params.set("page", String(p));
     return `/devis?${params.toString()}`;
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-end justify-between gap-3 border-b border-border pb-5">
         <div>
+          <div className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-faint">
+            {total} devis
+          </div>
           <h1 className="text-3xl">Devis</h1>
-          <p className="text-sm text-muted-foreground">{total} devis</p>
         </div>
-        <Button asChild size="sm">
+        <Button asChild>
           <Link href="/devis/nouveau">
             <Plus className="size-4" />
             Nouveau
@@ -102,6 +116,7 @@ export default async function DevisPage({
         <div className="flex-1 min-w-48">
           <SearchBar placeholder="Rechercher un devis, un client…" />
         </div>
+        <FilterChips options={STATUT_FILTRES} />
         <SortMenu options={SORT_OPTIONS as unknown as { value: string; label: string }[]} defaultSort="recent" />
         <ViewToggle defaultView="liste" />
       </div>

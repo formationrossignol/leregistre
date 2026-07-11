@@ -144,7 +144,7 @@ export default async function FactureDetailPage({
 
       {facture.corbeille && (
         <p className="text-sm text-muted-foreground">
-          Cette facture est dans la corbeille — masquée des listes, données conservées.
+          Cette facture est dans la corbeille. Masquée des listes, données conservées.
         </p>
       )}
 

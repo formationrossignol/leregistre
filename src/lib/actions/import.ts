@@ -102,7 +102,7 @@ async function parsePdf(buffer: Buffer, filename: string): Promise<LigneImport> 
       date: "",
       clientNom: "",
       montant: null,
-      erreur: "Aucun texte détecté (PDF scanné/image — non pris en charge)",
+      erreur: "Aucun texte détecté (PDF scanné/image, non pris en charge)",
     };
   }
 
@@ -122,7 +122,7 @@ async function parsePdf(buffer: Buffer, filename: string): Promise<LigneImport> 
     date: dateMatch ? normaliserDate(dateMatch[0]) : "",
     clientNom: "",
     montant: dernierMontant ? Number(dernierMontant.replace(/\s/g, "").replace(",", ".")) : null,
-    erreur: dernierMontant ? undefined : "Montant non détecté — à saisir manuellement",
+    erreur: dernierMontant ? undefined : "Montant non détecté, à saisir manuellement",
   };
 }
 

@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { db } from "@/lib/db";
 import { getCADashboard, getCAAnnee, getCAParMois, getCAParClient } from "@/lib/ca";
 import { getEntreprise } from "@/lib/actions/entreprise";
 import { PLAFONDS, tauxAtteint } from "@/lib/plafond";
 import { ligneTotal, formatEUR, toNumber } from "@/lib/money";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -85,7 +87,7 @@ export default async function DashboardPage() {
         <div className="grid gap-4 md:grid-cols-[minmax(280px,1fr)_1.6fr]">
           <Card className="p-6">
             <div className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-faint">
-              Chiffre d&apos;affaires —{" "}
+              Chiffre d&apos;affaires ·{" "}
               {now.toLocaleDateString("fr-FR", { month: "long" })}
             </div>
             <div className="mt-2.5 flex items-baseline gap-1">
@@ -281,11 +283,19 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <div className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-faint">
-          {now.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
+      <div className="flex items-end justify-between gap-3 border-b border-border pb-5">
+        <div>
+          <div className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-faint">
+            {now.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
+          </div>
+          <h1 className="text-3xl">Tableau de bord</h1>
         </div>
-        <h1 className="text-3xl">Tableau de bord</h1>
+        <Button asChild>
+          <Link href="/factures/nouveau">
+            <Plus className="size-4" />
+            Nouvelle facture
+          </Link>
+        </Button>
       </div>
 
       <DashboardGrid blocks={blocks} />

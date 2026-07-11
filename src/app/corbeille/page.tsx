@@ -1,12 +1,17 @@
 import Link from "next/link";
-import { ArchiveRestore } from "lucide-react";
 import { db } from "@/lib/db";
-import { unarchiveClient } from "@/lib/actions/clients";
-import { unarchiveProduit } from "@/lib/actions/produits";
-import { restaurerDevis } from "@/lib/actions/devis";
-import { restaurerFacture } from "@/lib/actions/factures";
+import {
+  unarchiveClient,
+  supprimerDefinitivementClient,
+} from "@/lib/actions/clients";
+import {
+  unarchiveProduit,
+  supprimerDefinitivementProduit,
+} from "@/lib/actions/produits";
+import { restaurerDevis, supprimerDefinitivementDevis } from "@/lib/actions/devis";
+import { restaurerFacture, supprimerDefinitivementFacture } from "@/lib/actions/factures";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { RowMenu } from "@/components/row-menu";
 import { Money } from "@/components/money";
 import { ligneTotal } from "@/lib/money";
 
@@ -31,17 +36,29 @@ export default async function CorbeillePage() {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="border-b border-border pb-5">
+        <div className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-faint">
+          Documents supprimés
+        </div>
         <h1 className="text-3xl">Corbeille</h1>
-        <p className="text-sm text-muted-foreground">
-          {total} élément{total > 1 ? "s" : ""} — rien n&apos;est supprimé, tout est
-          restaurable.
-        </p>
       </div>
 
       {total === 0 && (
-        <Card className="p-8 text-center text-sm text-muted-foreground">
-          La corbeille est vide.
+        <Card>
+          <CardContent className="py-13 text-center">
+            <div className="mx-auto mb-6 max-w-sm space-y-0">
+              <div className="h-8 border-b border-dotted border-rule-strong" />
+              <div className="h-8 border-b border-dotted border-rule-strong" />
+              <div className="h-8 border-b border-dotted border-rule-strong" />
+            </div>
+            <p className="font-serif italic text-lg text-ink-soft">
+              La corbeille est vide.
+            </p>
+            <p className="mt-2 text-sm text-ink-faint">
+              Les documents supprimés y sont conservés jusqu&apos;à suppression
+              définitive.
+            </p>
+          </CardContent>
         </Card>
       )}
 
@@ -53,22 +70,24 @@ export default async function CorbeillePage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            {clients.map((c) => (
-              <div
-                key={c.id}
-                className="flex items-center justify-between text-sm border-b divider-dashed pb-2 last:border-0 last:pb-0"
-              >
-                <Link href={`/clients/${c.id}`} className="hover:underline">
-                  {c.societe || `${c.prenom ?? ""} ${c.nom}`.trim()}
-                </Link>
-                <form action={unarchiveClient.bind(null, c.id)}>
-                  <Button size="sm" variant="outline" type="submit">
-                    <ArchiveRestore className="size-3.5" />
-                    Restaurer
-                  </Button>
-                </form>
-              </div>
-            ))}
+            {clients.map((c) => {
+              const nom = c.societe || `${c.prenom ?? ""} ${c.nom}`.trim();
+              return (
+                <div
+                  key={c.id}
+                  className="flex items-center justify-between text-sm border-b divider-dashed pb-2 last:border-0 last:pb-0"
+                >
+                  <Link href={`/clients/${c.id}`} className="hover:underline">
+                    {nom}
+                  </Link>
+                  <RowMenu
+                    onRestore={unarchiveClient.bind(null, c.id)}
+                    onDeleteForever={supprimerDefinitivementClient.bind(null, c.id)}
+                    deleteForeverLabel={`Le client « ${nom} »`}
+                  />
+                </div>
+              );
+            })}
           </CardContent>
         </Card>
       )}
@@ -87,12 +106,11 @@ export default async function CorbeillePage() {
                 className="flex items-center justify-between text-sm border-b divider-dashed pb-2 last:border-0 last:pb-0"
               >
                 <span>{p.nom}</span>
-                <form action={unarchiveProduit.bind(null, p.id)}>
-                  <Button size="sm" variant="outline" type="submit">
-                    <ArchiveRestore className="size-3.5" />
-                    Restaurer
-                  </Button>
-                </form>
+                <RowMenu
+                  onRestore={unarchiveProduit.bind(null, p.id)}
+                  onDeleteForever={supprimerDefinitivementProduit.bind(null, p.id)}
+                  deleteForeverLabel={`Le produit « ${p.nom} »`}
+                />
               </div>
             ))}
           </CardContent>
@@ -122,12 +140,11 @@ export default async function CorbeillePage() {
                   </Link>
                   <div className="flex items-center gap-3">
                     <Money value={t} className="text-muted-foreground" />
-                    <form action={restaurerDevis.bind(null, d.id)}>
-                      <Button size="sm" variant="outline" type="submit">
-                        <ArchiveRestore className="size-3.5" />
-                        Restaurer
-                      </Button>
-                    </form>
+                    <RowMenu
+                      onRestore={restaurerDevis.bind(null, d.id)}
+                      onDeleteForever={supprimerDefinitivementDevis.bind(null, d.id)}
+                      deleteForeverLabel={`Le devis ${d.numero}`}
+                    />
                   </div>
                 </div>
               );
@@ -159,12 +176,11 @@ export default async function CorbeillePage() {
                   </Link>
                   <div className="flex items-center gap-3">
                     <Money value={t} className="text-muted-foreground" />
-                    <form action={restaurerFacture.bind(null, f.id)}>
-                      <Button size="sm" variant="outline" type="submit">
-                        <ArchiveRestore className="size-3.5" />
-                        Restaurer
-                      </Button>
-                    </form>
+                    <RowMenu
+                      onRestore={restaurerFacture.bind(null, f.id)}
+                      onDeleteForever={supprimerDefinitivementFacture.bind(null, f.id)}
+                      deleteForeverLabel={`La facture ${f.numero}`}
+                    />
                   </div>
                 </div>
               );

@@ -119,7 +119,7 @@ export default async function DevisDetailPage({
 
       {devis.corbeille && (
         <p className="text-sm text-muted-foreground">
-          Ce devis est dans la corbeille — masqué de la liste.
+          Ce devis est dans la corbeille. Masqué de la liste.
         </p>
       )}
 

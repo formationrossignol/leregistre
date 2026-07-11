@@ -86,7 +86,7 @@ export function ImportReview({ clients }: { clients: ClientOption[] }) {
       );
       setResult(res);
       if (res.reussies > 0) toast.success(`${res.reussies} facture${res.reussies > 1 ? "s" : ""} importée${res.reussies > 1 ? "s" : ""}`);
-      if (res.echouees.length > 0) toast.error(`${res.echouees.length} échec${res.echouees.length > 1 ? "s" : ""} — voir le détail ci-dessous`);
+      if (res.echouees.length > 0) toast.error(`${res.echouees.length} échec${res.echouees.length > 1 ? "s" : ""}, voir le détail ci-dessous`);
     });
   }
 
@@ -102,7 +102,7 @@ export function ImportReview({ clients }: { clients: ClientOption[] }) {
               <p className="text-sm text-destructive">Échecs :</p>
               <ul className="text-sm text-ink-soft list-disc pl-5">
                 {result.echouees.map((e, i) => (
-                  <li key={i}>{e.numero} — {e.raison}</li>
+                  <li key={i}>{e.numero} : {e.raison}</li>
                 ))}
               </ul>
             </div>
@@ -120,8 +120,8 @@ export function ImportReview({ clients }: { clients: ClientOption[] }) {
       <Card>
         <CardContent className="pt-6 space-y-4">
           <p className="text-sm text-ink-soft">
-            Fichiers CSV (export d&apos;un tableur) ou PDF (facture numérique avec texte —
-            les PDF scannés/images ne sont pas pris en charge, faute de couche texte à lire).
+            Fichiers CSV (export d&apos;un tableur) ou PDF (facture numérique avec texte).
+            Les PDF scannés/images ne sont pas pris en charge, faute de couche texte à lire.
           </p>
           <Input
             type="file"
@@ -158,7 +158,7 @@ export function ImportReview({ clients }: { clients: ClientOption[] }) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-ink-soft">
-        Vérifiez et corrigez chaque ligne avant confirmation — les champs non détectés sont à
+        Vérifiez et corrigez chaque ligne avant confirmation. Les champs non détectés sont à
         compléter manuellement.
       </p>
       <Card className="py-0">

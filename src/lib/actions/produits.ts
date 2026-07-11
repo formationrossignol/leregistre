@@ -66,6 +66,16 @@ export async function unarchiveProduit(id: string) {
   revalidatePath("/produits");
 }
 
+export async function supprimerDefinitivementProduit(id: string): Promise<{ error?: string }> {
+  try {
+    await db.produit.delete({ where: { id } });
+  } catch {
+    return { error: "Impossible : ce produit est utilisé sur des devis ou factures." };
+  }
+  revalidatePath("/corbeille");
+  return {};
+}
+
 export async function dupliquerProduit(id: string) {
   const original = await db.produit.findUnique({ where: { id } });
   if (!original) throw new Error("Produit introuvable");

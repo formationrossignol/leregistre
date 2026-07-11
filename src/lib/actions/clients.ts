@@ -84,6 +84,16 @@ export async function unarchiveClient(id: string) {
   revalidatePath(`/clients/${id}`);
 }
 
+export async function supprimerDefinitivementClient(id: string): Promise<{ error?: string }> {
+  try {
+    await db.client.delete({ where: { id } });
+  } catch {
+    return { error: "Impossible : ce client a des devis ou factures liés." };
+  }
+  revalidatePath("/corbeille");
+  return {};
+}
+
 export async function dupliquerClient(id: string) {
   const original = await db.client.findUnique({ where: { id } });
   if (!original) throw new Error("Client introuvable");

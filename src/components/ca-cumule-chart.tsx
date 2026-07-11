@@ -25,8 +25,10 @@ export function CACumuleChart({
   plafond: number;
   moisCourant: number;
 }) {
-  let cumul = 0;
-  const cumulParMois = caParMois.map((m) => (cumul += m));
+  const cumulParMois = caParMois.reduce<number[]>((acc, m) => {
+    acc.push((acc.at(-1) ?? 0) + m);
+    return acc;
+  }, []);
   const cumulCourant = cumulParMois[moisCourant];
   const tauxMensuel = moisCourant > 0 ? cumulCourant / (moisCourant + 1) : cumulCourant;
 
@@ -56,7 +58,7 @@ export function CACumuleChart({
           strokeDasharray="6 5"
           strokeOpacity={0.65}
           label={{
-            value: `plafond — ${fmt(plafond)}`,
+            value: `plafond · ${fmt(plafond)}`,
             position: "insideTopRight",
             fill: "var(--destructive)",
             fontSize: 11,

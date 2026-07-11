@@ -40,7 +40,7 @@ export function ModelesSection({
       <CardContent className="space-y-1">
         {modeles.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Aucun modèle pour l&apos;instant — enregistrez-en un depuis l&apos;éditeur de lignes
+            Aucun modèle pour l&apos;instant. Enregistrez-en un depuis l&apos;éditeur de lignes
             d&apos;un devis ou d&apos;une facture.
           </p>
         ) : (

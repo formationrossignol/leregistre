@@ -30,7 +30,11 @@ export function ProduitForm({
   return (
     <form action={formAction} className="space-y-4">
       <Card>
-        <CardContent className="grid gap-4 pt-6 sm:grid-cols-2">
+        <CardContent className="pt-6">
+          <div className="mb-4 border-b border-border pb-3 font-serif text-base italic">
+            Prestation
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="nom">Nom</Label>
             <Input id="nom" name="nom" defaultValue={produit?.nom} required />
@@ -80,6 +84,7 @@ export function ProduitForm({
               defaultValue={produit?.description ?? ""}
               rows={3}
             />
+          </div>
           </div>
         </CardContent>
       </Card>

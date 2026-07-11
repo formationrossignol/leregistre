@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { MoreVertical, Copy, Trash2, ArchiveRestore, Pencil } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,6 +15,8 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -25,6 +28,9 @@ export function RowMenu({
   trashDestructive = true,
   onRename,
   renameCurrentValue,
+  onRestore,
+  onDeleteForever,
+  deleteForeverLabel = "Élément",
 }: {
   onDuplicate?: () => Promise<void>;
   onTrash?: () => Promise<void>;
@@ -32,12 +38,29 @@ export function RowMenu({
   trashDestructive?: boolean;
   onRename?: (nouveauNom: string) => Promise<void>;
   renameCurrentValue?: string;
+  onRestore?: () => Promise<void>;
+  onDeleteForever?: () => Promise<{ error?: string } | void>;
+  /** Nom affiché dans la confirmation de suppression définitive, ex. "la facture 2026-0007". */
+  deleteForeverLabel?: string;
 }) {
   const [pending, startTransition] = useTransition();
   const [renameOpen, setRenameOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [nom, setNom] = useState(renameCurrentValue ?? "");
 
-  if (!onDuplicate && !onTrash && !onRename) return null;
+  if (!onDuplicate && !onTrash && !onRename && !onRestore && !onDeleteForever) return null;
+
+  function submitDeleteForever() {
+    if (!onDeleteForever) return;
+    startTransition(async () => {
+      const result = await onDeleteForever();
+      if (result?.error) {
+        toast.error(result.error);
+        return;
+      }
+      setConfirmOpen(false);
+    });
+  }
 
   function submitRename() {
     if (!onRename) return;
@@ -92,6 +115,18 @@ export function RowMenu({
               {trashLabel}
             </DropdownMenuItem>
           )}
+          {onRestore && (
+            <DropdownMenuItem onSelect={() => startTransition(() => void onRestore())}>
+              <ArchiveRestore />
+              Restaurer
+            </DropdownMenuItem>
+          )}
+          {onDeleteForever && (
+            <DropdownMenuItem variant="destructive" onSelect={() => setConfirmOpen(true)}>
+              <Trash2 />
+              Supprimer définitivement
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -116,6 +151,27 @@ export function RowMenu({
             <Button onClick={submitRename} disabled={pending} className="w-full">
               Enregistrer
             </Button>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {onDeleteForever && (
+        <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+          <DialogContent onClick={(e) => e.stopPropagation()}>
+            <DialogHeader>
+              <DialogTitle>Supprimer définitivement ?</DialogTitle>
+              <DialogDescription>
+                {deleteForeverLabel} sera effacé sans possibilité de restauration.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setConfirmOpen(false)}>
+                Annuler
+              </Button>
+              <Button type="button" variant="destructive" onClick={submitDeleteForever} disabled={pending}>
+                Supprimer définitivement
+              </Button>
+            </DialogFooter>
           </DialogContent>
         </Dialog>
       )}

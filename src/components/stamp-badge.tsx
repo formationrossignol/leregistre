@@ -29,7 +29,7 @@ export function StampBadge({
   seed: string;
   className?: string;
 }) {
-  // Le brouillon (encre) reste droit — seuls les tampons encrés sont de travers.
+  // Le brouillon (encre) reste droit : seuls les tampons encrés sont de travers.
   const rotation = tone === "encre" ? 0 : seededRotation(seed + tone);
   return (
     <span

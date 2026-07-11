@@ -19,6 +19,7 @@ import {
 import { StampBadge } from "@/components/stamp-badge";
 import { Money } from "@/components/money";
 import { SearchBar } from "@/components/search-bar";
+import { FilterChips } from "@/components/filter-chips";
 import { PaginationBar, PAGE_SIZE } from "@/components/pagination-bar";
 import { RowMenu } from "@/components/row-menu";
 import { ViewToggle } from "@/components/view-toggle";
@@ -41,18 +42,35 @@ const ORDER_BY: Record<(typeof SORT_VALUES)[number], { date?: "asc" | "desc"; nu
   numero: { numero: "desc" },
 };
 
+const STATUT_FILTRES = [
+  { value: "tous", label: "Toutes" },
+  { value: "PAYE", label: "Payées" },
+  { value: "EN_ATTENTE", label: "En attente" },
+  { value: "EN_RETARD", label: "En retard" },
+];
+
 export default async function FacturesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; page?: string; view?: string; sort?: string }>;
+  searchParams: Promise<{ q?: string; page?: string; view?: string; sort?: string; statut?: string }>;
 }) {
-  const { q, page: pageParam, view: viewParam, sort: sortParam } = await searchParams;
+  const { q, page: pageParam, view: viewParam, sort: sortParam, statut } = await searchParams;
   const page = Math.max(1, Number(pageParam) || 1);
   const view = getView(viewParam, "liste");
   const sort = parseSort(sortParam, SORT_VALUES, "recent");
 
+  const statutWhere =
+    statut === "PAYE"
+      ? { statut: "PAYE" as const }
+      : statut === "EN_RETARD"
+        ? { statut: "EN_RETARD" as const }
+        : statut === "EN_ATTENTE"
+          ? { statut: { in: ["NON_PAYE", "PARTIELLEMENT_PAYE"] as ("NON_PAYE" | "PARTIELLEMENT_PAYE")[] } }
+          : {};
+
   const where = {
     corbeille: false,
+    ...statutWhere,
     ...(q
       ? {
           OR: [
@@ -82,27 +100,28 @@ export default async function FacturesPage({
     if (q) params.set("q", q);
     if (viewParam) params.set("view", viewParam);
     if (sortParam) params.set("sort", sortParam);
+    if (statut) params.set("statut", statut);
     params.set("page", String(p));
     return `/factures?${params.toString()}`;
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-end justify-between gap-3 border-b border-border pb-5">
         <div>
-          <h1 className="text-3xl">Factures</h1>
-          <p className="text-sm text-muted-foreground">
+          <div className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-faint">
             {total} facture{total > 1 ? "s" : ""}
-          </p>
+          </div>
+          <h1 className="text-3xl">Factures</h1>
         </div>
         <div className="flex items-center gap-2">
-          <Button asChild size="sm" variant="outline">
+          <Button asChild variant="outline">
             <Link href="/factures/importer">
               <Upload className="size-4" />
               Importer
             </Link>
           </Button>
-          <Button asChild size="sm">
+          <Button asChild>
             <Link href="/factures/nouveau">
               <Plus className="size-4" />
               Nouvelle
@@ -115,6 +134,7 @@ export default async function FacturesPage({
         <div className="flex-1 min-w-48">
           <SearchBar placeholder="Rechercher une facture, un client…" />
         </div>
+        <FilterChips options={STATUT_FILTRES} />
         <SortMenu options={SORT_OPTIONS as unknown as { value: string; label: string }[]} defaultSort="recent" />
         <ViewToggle defaultView="liste" />
       </div>

@@ -367,7 +367,7 @@ export function LignesEditor({
           <span>
             Après encaissement :{" "}
             <strong className="font-mono font-medium text-foreground">{formatEUR(apres)}</strong> sur{" "}
-            {formatEUR(plafond.max)} — {pctApres.toFixed(0)} % du plafond.
+            {formatEUR(plafond.max)} · {pctApres.toFixed(0)} % du plafond.
           </span>
         </div>
       )}

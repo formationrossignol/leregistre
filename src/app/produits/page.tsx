@@ -81,7 +81,7 @@ export default async function ProduitsPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-end justify-between gap-3 border-b border-border pb-5">
         <div className="flex items-center gap-3">
           {entreprise.logoUrl && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -92,13 +92,13 @@ export default async function ProduitsPage({
             />
           )}
           <div>
-            <h1 className="text-3xl">Produits & prestations</h1>
-            <p className="text-sm text-muted-foreground">
+            <div className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-faint">
               {total} article{total > 1 ? "s" : ""}
-            </p>
+            </div>
+            <h1 className="text-3xl">Produits & prestations</h1>
           </div>
         </div>
-        <Button asChild size="sm">
+        <Button asChild>
           <Link href="/produits/nouveau">
             <Plus className="size-4" />
             Nouveau

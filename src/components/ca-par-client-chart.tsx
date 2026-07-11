@@ -2,7 +2,7 @@
 
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
-// Palette catégorielle validée (CVD-safe, ordre fixe — voir dataviz skill).
+// Palette catégorielle validée (CVD-safe, ordre fixe : voir dataviz skill).
 const COULEURS = [
   "#9C4A3B", // brique
   "#0077A3", // bleu-encre

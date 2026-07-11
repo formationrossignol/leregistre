@@ -29,7 +29,7 @@ export default async function PlafondPage() {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="border-b border-border pb-5">
         <div className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-faint">
           {ACTIVITE_LABELS[entreprise.activiteType]} · Année {annee}
         </div>

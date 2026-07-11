@@ -246,6 +246,16 @@ export async function restaurerFacture(id: string) {
   revalidatePath("/factures");
 }
 
+export async function supprimerDefinitivementFacture(id: string): Promise<{ error?: string }> {
+  try {
+    await db.facture.delete({ where: { id } });
+  } catch {
+    return { error: "Suppression impossible." };
+  }
+  revalidatePath("/corbeille");
+  return {};
+}
+
 export async function dupliquerFacture(id: string) {
   const original = await db.facture.findUnique({
     where: { id },

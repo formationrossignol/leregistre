@@ -29,9 +29,16 @@ export default async function NouvelleFacturePage({
     listModeles("FACTURE"),
   ]);
 
+  const numeroPrevu = `${new Date().getFullYear()}-${String(entreprise.prochainNumeroFacture).padStart(4, "0")}`;
+
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl">Nouvelle facture</h1>
+      <div className="border-b border-border pb-5">
+        <div className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-faint">
+          Facture n° {numeroPrevu} · Brouillon
+        </div>
+        <h1 className="text-3xl">Nouvelle facture</h1>
+      </div>
       <FactureForm
         clients={clients}
         produits={produits.map((p) => ({ ...p, prix: Number(p.prix) }))}

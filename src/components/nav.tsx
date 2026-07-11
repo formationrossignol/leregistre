@@ -65,7 +65,7 @@ export function Sidebar({ counts = {}, logoUrl }: { counts?: NavCounts; logoUrl?
   const pathname = usePathname();
   return (
     <aside className="hidden md:flex md:w-60 md:flex-col md:h-screen md:sticky md:top-0 md:shrink-0 md:border-r md:border-sidebar-border md:bg-sidebar print:hidden">
-      <div className="px-4 pt-7 pb-5 mx-3">
+      <div className="px-4 pt-7 pb-5 mx-3 border-b border-sidebar-border">
         <div className="flex items-center gap-2.5">
           {logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -86,7 +86,7 @@ export function Sidebar({ counts = {}, logoUrl }: { counts?: NavCounts; logoUrl?
           Exercice {new Date().getFullYear()}
         </div>
       </div>
-      <nav className="flex flex-col gap-0.5 px-3">
+      <nav className="flex flex-col gap-0.5 px-3 mt-4">
         {NAV_ITEMS.map(({ href, label, icon: Icon, countKey }) => {
           const active = isActive(pathname, href);
           const count = countKey ? counts[countKey] : undefined;

@@ -244,6 +244,16 @@ export async function restaurerDevis(id: string) {
   revalidatePath("/devis");
 }
 
+export async function supprimerDefinitivementDevis(id: string): Promise<{ error?: string }> {
+  try {
+    await db.devis.delete({ where: { id } });
+  } catch {
+    return { error: "Impossible : ce devis a été transformé en facture." };
+  }
+  revalidatePath("/corbeille");
+  return {};
+}
+
 export async function enregistrerSignatureDevis(id: string, signatureDataUrl: string) {
   await db.devis.update({
     where: { id },

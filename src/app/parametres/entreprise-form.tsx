@@ -44,7 +44,7 @@ export function EntrepriseForm({ entreprise }: { entreprise: Entreprise }) {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > LOGO_MAX_BYTES) {
-      toast.error("Logo trop lourd (500 Ko maximum) — réduisez l'image et réessayez.");
+      toast.error("Logo trop lourd (500 Ko maximum). Réduisez l'image et réessayez.");
       e.target.value = "";
       return;
     }
