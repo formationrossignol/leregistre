@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
-import { LignesEditor, type ProduitOption } from "@/components/lignes-editor";
+import { LignesEditor, type ProduitOption, type ModeleOption } from "@/components/lignes-editor";
 
 const initialState: FactureFormState = {};
 
@@ -30,12 +30,14 @@ const MODES_PAIEMENT = [
 export function FactureForm({
   clients,
   produits,
+  modeles = [],
   defaultClientId,
   action,
   plafond,
 }: {
   clients: { id: string; nom: string; prenom: string | null; societe: string | null }[];
   produits: ProduitOption[];
+  modeles?: ModeleOption[];
   defaultClientId?: string;
   action: (prevState: FactureFormState, formData: FormData) => Promise<FactureFormState>;
   plafond?: { caAnnee: number; max: number };
@@ -94,6 +96,18 @@ export function FactureForm({
               </SelectContent>
             </Select>
           </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="langue">Langue du document</Label>
+            <Select name="langue" defaultValue="FR">
+              <SelectTrigger id="langue" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="FR">Français</SelectItem>
+                <SelectItem value="EN">English</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
           </div>
         </CardContent>
       </Card>
@@ -103,7 +117,7 @@ export function FactureForm({
           <div className="mb-4 border-b border-border pb-3 font-serif text-base italic">
             Prestations
           </div>
-          <LignesEditor name="lignes" produits={produits} withTva plafond={plafond} documentType="facture" />
+          <LignesEditor name="lignes" produits={produits} modeles={modeles} withTva plafond={plafond} documentType="facture" />
         </CardContent>
       </Card>
 

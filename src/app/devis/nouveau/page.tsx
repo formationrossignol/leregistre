@@ -1,5 +1,7 @@
 import { db } from "@/lib/db";
 import { createDevis } from "@/lib/actions/devis";
+import { listModeles } from "@/lib/actions/modeles";
+import type { LigneEditable } from "@/components/lignes-editor";
 import { DevisForm } from "../devis-form";
 
 export default async function NouveauDevisPage({
@@ -8,7 +10,7 @@ export default async function NouveauDevisPage({
   searchParams: Promise<{ clientId?: string }>;
 }) {
   const { clientId } = await searchParams;
-  const [clients, produits] = await Promise.all([
+  const [clients, produits, modeles] = await Promise.all([
     db.client.findMany({
       where: { archive: false },
       orderBy: { nom: "asc" },
@@ -19,6 +21,7 @@ export default async function NouveauDevisPage({
       orderBy: { nom: "asc" },
       select: { id: true, nom: true, prix: true },
     }),
+    listModeles("DEVIS"),
   ]);
 
   return (
@@ -27,6 +30,7 @@ export default async function NouveauDevisPage({
       <DevisForm
         clients={clients}
         produits={produits.map((p) => ({ ...p, prix: Number(p.prix) }))}
+        modeles={modeles.map((m) => ({ id: m.id, nom: m.nom, lignes: m.lignes as unknown as LigneEditable[] }))}
         defaultClientId={clientId}
         action={createDevis}
       />

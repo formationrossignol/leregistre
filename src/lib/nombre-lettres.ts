@@ -55,3 +55,48 @@ export function montantEnLettres(montant: number): string {
   }
   return out;
 }
+
+const EN_UNITS = [
+  "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+  "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen",
+];
+const EN_TENS: Record<number, string> = {
+  2: "twenty", 3: "thirty", 4: "forty", 5: "fifty", 6: "sixty", 7: "seventy", 8: "eighty", 9: "ninety",
+};
+
+function enBelowHundred(n: number): string {
+  if (n < 20) return EN_UNITS[n];
+  const d = Math.floor(n / 10);
+  const u = n % 10;
+  return u === 0 ? EN_TENS[d] : EN_TENS[d] + "-" + EN_UNITS[u];
+}
+
+function enBelowThousand(n: number): string {
+  const h = Math.floor(n / 100);
+  const r = n % 100;
+  if (h === 0) return enBelowHundred(n);
+  return EN_UNITS[h] + " hundred" + (r === 0 ? "" : " and " + enBelowHundred(r));
+}
+
+function enWords(n: number): string {
+  if (n === 0) return "zero";
+  const parts: string[] = [];
+  const millions = Math.floor(n / 1e6);
+  const thousands = Math.floor((n % 1e6) / 1000);
+  const rest = n % 1000;
+  if (millions) parts.push(enBelowThousand(millions) + " million" + (millions > 1 ? "s" : ""));
+  if (thousands) parts.push(enBelowThousand(thousands) + " thousand");
+  if (rest) parts.push(enBelowThousand(rest));
+  return parts.join(" ");
+}
+
+/** English counterpart to montantEnLettres, for bilingual documents. */
+export function amountInWords(amount: number): string {
+  const euros = Math.floor(amount);
+  const cents = Math.round((amount - euros) * 100);
+  let out = enWords(euros) + (euros > 1 || euros === 0 ? " euros" : " euro");
+  if (cents > 0) {
+    out += " and " + enWords(cents) + (cents > 1 ? " cents" : " cent");
+  }
+  return out;
+}

@@ -44,7 +44,7 @@ export default async function DevisDetailPage({
     ? `mailto:${devis.client.email}?subject=${encodeURIComponent(
         `Devis ${devis.numero}`
       )}&body=${encodeURIComponent(
-        `Bonjour,\n\nVeuillez trouver ci-joint le devis ${devis.numero} d'un montant de ${formatEUR(total)}.\n\nCordialement.`
+        `Bonjour,\n\nVeuillez trouver le devis ${devis.numero} d'un montant de ${formatEUR(total)} (pensez à joindre le PDF via le bouton « PDF / imprimer » avant l'envoi).\n\nCordialement.`
       )}`
     : undefined;
 

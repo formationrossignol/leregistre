@@ -61,13 +61,27 @@ export function BottomNav() {
   );
 }
 
-export function Sidebar({ counts = {} }: { counts?: NavCounts }) {
+export function Sidebar({ counts = {}, logoUrl }: { counts?: NavCounts; logoUrl?: string | null }) {
   const pathname = usePathname();
   return (
     <aside className="hidden md:flex md:w-60 md:flex-col md:h-screen md:sticky md:top-0 md:shrink-0 md:border-r md:border-sidebar-border md:bg-sidebar print:hidden">
       <div className="px-4 pt-7 pb-5 mx-3">
-        <div className="font-serif italic text-xl text-sidebar-foreground">Le Registre</div>
-        <div className="mt-1.5 w-9 border-t border-rule-strong" />
+        <div className="flex items-center gap-2.5">
+          {logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={logoUrl}
+              alt=""
+              className="size-7 shrink-0 rounded-full border border-primary/40 bg-gold-wash object-contain p-0.5"
+            />
+          ) : (
+            <div className="flex size-7 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-gold-wash font-serif text-sm italic text-gold-dark">
+              R
+            </div>
+          )}
+          <div className="font-serif italic text-xl text-sidebar-foreground">Le Registre</div>
+        </div>
+        <div className="mt-2.5 w-9 border-t border-rule-strong" />
         <div className="mt-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-ink-faint">
           Exercice {new Date().getFullYear()}
         </div>

@@ -1,8 +1,10 @@
 import { db } from "@/lib/db";
 import { createFacture } from "@/lib/actions/factures";
 import { getEntreprise } from "@/lib/actions/entreprise";
+import { listModeles } from "@/lib/actions/modeles";
 import { getCAAnnee } from "@/lib/ca";
 import { PLAFONDS } from "@/lib/plafond";
+import type { LigneEditable } from "@/components/lignes-editor";
 import { FactureForm } from "../facture-form";
 
 export default async function NouvelleFacturePage({
@@ -11,7 +13,7 @@ export default async function NouvelleFacturePage({
   searchParams: Promise<{ clientId?: string }>;
 }) {
   const { clientId } = await searchParams;
-  const [clients, produits, entreprise, caAnnee] = await Promise.all([
+  const [clients, produits, entreprise, caAnnee, modeles] = await Promise.all([
     db.client.findMany({
       where: { archive: false },
       orderBy: { nom: "asc" },
@@ -24,6 +26,7 @@ export default async function NouvelleFacturePage({
     }),
     getEntreprise(),
     getCAAnnee(new Date().getFullYear()),
+    listModeles("FACTURE"),
   ]);
 
   return (
@@ -32,6 +35,7 @@ export default async function NouvelleFacturePage({
       <FactureForm
         clients={clients}
         produits={produits.map((p) => ({ ...p, prix: Number(p.prix) }))}
+        modeles={modeles.map((m) => ({ id: m.id, nom: m.nom, lignes: m.lignes as unknown as LigneEditable[] }))}
         defaultClientId={clientId}
         action={createFacture}
         plafond={{ caAnnee, max: PLAFONDS[entreprise.activiteType] }}

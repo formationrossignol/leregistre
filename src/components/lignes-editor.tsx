@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, X } from "lucide-react";
+import { Plus, X, BookMarked, Save } from "lucide-react";
+import { toast } from "sonner";
 import {
   Select,
   SelectContent,
@@ -9,8 +10,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { formatEUR, ligneTotal, ligneTva } from "@/lib/money";
 import { montantEnLettres } from "@/lib/nombre-lettres";
+import { createModele } from "@/lib/actions/modeles";
 import { cn } from "@/lib/utils";
 
 export type LigneEditable = {
@@ -23,6 +34,7 @@ export type LigneEditable = {
 };
 
 export type ProduitOption = { id: string; nom: string; prix: number };
+export type ModeleOption = { id: string; nom: string; lignes: LigneEditable[] };
 
 const cellInput =
   "w-full border-0 border-b-2 border-transparent bg-transparent px-2.5 py-3 text-sm text-foreground outline-none placeholder:text-ink-faint placeholder:italic focus:border-primary focus:bg-gold-wash/40";
@@ -36,6 +48,7 @@ export function LignesEditor({
   name,
   initialLignes,
   produits,
+  modeles = [],
   withTva = false,
   plafond,
   documentType = "facture",
@@ -43,6 +56,8 @@ export function LignesEditor({
   name: string;
   initialLignes?: LigneEditable[];
   produits: ProduitOption[];
+  /** Modèles de lignes réutilisables, proposés en chargement rapide et destination d'enregistrement. */
+  modeles?: ModeleOption[];
   withTva?: boolean;
   /** Garde-fou plafond intégré : affiche l'impact de ce document sur le CA annuel. */
   plafond?: { caAnnee: number; max: number };
@@ -51,6 +66,41 @@ export function LignesEditor({
   const [lignes, setLignes] = useState<LigneEditable[]>(
     initialLignes?.length ? initialLignes : [emptyLigne()]
   );
+  const [saveOpen, setSaveOpen] = useState(false);
+  const [modeleNom, setModeleNom] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  function estVide(l: LigneEditable) {
+    return !l.designation && l.prixUnitaire === 0;
+  }
+
+  function chargerModele(modeleId: string) {
+    const modele = modeles.find((m) => m.id === modeleId);
+    if (!modele) return;
+    setLignes((prev) => {
+      const base = prev.length === 1 && estVide(prev[0]) ? [] : prev;
+      return [...base, ...modele.lignes.map((l) => ({ ...l }))];
+    });
+  }
+
+  async function enregistrerModele() {
+    const nom = modeleNom.trim();
+    if (!nom) return;
+    setSaving(true);
+    const result = await createModele(
+      nom,
+      documentType === "facture" ? "FACTURE" : "DEVIS",
+      lignes
+    );
+    setSaving(false);
+    if (result.error) {
+      toast.error(result.error);
+      return;
+    }
+    toast.success("Modèle enregistré");
+    setSaveOpen(false);
+    setModeleNom("");
+  }
 
   function update(index: number, patch: Partial<LigneEditable>) {
     setLignes((prev) => prev.map((l, i) => (i === index ? { ...l, ...patch } : l)));
@@ -90,6 +140,24 @@ export function LignesEditor({
   return (
     <div className="space-y-4">
       <input type="hidden" name={name} value={JSON.stringify(lignes)} />
+
+      {modeles.length > 0 && (
+        <div className="flex items-center gap-2">
+          <BookMarked className="size-3.5 text-ink-faint" />
+          <Select value="" onValueChange={chargerModele}>
+            <SelectTrigger size="sm" className="w-fit border-none bg-transparent px-0 text-xs text-ink-faint shadow-none hover:text-ink-soft">
+              <SelectValue placeholder="Charger un modèle…" />
+            </SelectTrigger>
+            <SelectContent>
+              {modeles.map((m) => (
+                <SelectItem key={m.id} value={m.id}>
+                  {m.nom}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
 
       <div className="-mx-2 overflow-x-auto">
         <table className="w-full min-w-[640px] border-collapse">
@@ -213,14 +281,48 @@ export function LignesEditor({
         </table>
       </div>
 
-      <button
-        type="button"
-        onClick={addLigne}
-        className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm font-medium text-ink-soft transition-colors hover:border-rule-strong hover:text-foreground"
-      >
-        <Plus className="size-3.5" />
-        Ajouter une ligne
-      </button>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={addLigne}
+          className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm font-medium text-ink-soft transition-colors hover:border-rule-strong hover:text-foreground"
+        >
+          <Plus className="size-3.5" />
+          Ajouter une ligne
+        </button>
+        <button
+          type="button"
+          onClick={() => setSaveOpen(true)}
+          disabled={lignes.every(estVide)}
+          className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-ink-faint transition-colors hover:text-ink-soft disabled:pointer-events-none disabled:opacity-40"
+        >
+          <Save className="size-3.5" />
+          Enregistrer comme modèle
+        </button>
+      </div>
+
+      <Dialog open={saveOpen} onOpenChange={setSaveOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Enregistrer ces lignes comme modèle</DialogTitle>
+          </DialogHeader>
+          <Input
+            autoFocus
+            placeholder="Nom du modèle"
+            value={modeleNom}
+            onChange={(e) => setModeleNom(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && enregistrerModele()}
+          />
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setSaveOpen(false)}>
+              Annuler
+            </Button>
+            <Button type="button" onClick={enregistrerModele} disabled={saving || !modeleNom.trim()}>
+              {saving ? "Enregistrement…" : "Enregistrer"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <div className="ml-auto w-full max-w-80 space-y-1 text-sm">
         <div className="flex justify-between px-2.5 py-1 text-ink-soft">

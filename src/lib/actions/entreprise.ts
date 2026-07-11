@@ -12,6 +12,7 @@ const entrepriseSchema = z.object({
   telephone: z.string().optional(),
   iban: z.string().optional(),
   bic: z.string().optional(),
+  logoUrl: z.string().optional(),
   activiteType: z.enum(["VENTE_MARCHANDISES", "PRESTATION_BIC", "PRESTATION_BNC"]),
   tvaApplicable: z.boolean(),
   mentionsLegales: z.string().optional(),
@@ -45,6 +46,7 @@ export async function updateEntreprise(
     telephone: formData.get("telephone") || undefined,
     iban: formData.get("iban") || undefined,
     bic: formData.get("bic") || undefined,
+    logoUrl: formData.get("logoUrl") || "",
     activiteType: formData.get("activiteType"),
     tvaApplicable: formData.get("tvaApplicable") === "on",
     mentionsLegales: formData.get("mentionsLegales") || undefined,
@@ -56,7 +58,11 @@ export async function updateEntreprise(
   }
 
   const entreprise = await db.entreprise.findFirst();
-  const data = { ...parsed.data, email: parsed.data.email || null };
+  const data = {
+    ...parsed.data,
+    email: parsed.data.email || null,
+    logoUrl: parsed.data.logoUrl || null,
+  };
   if (entreprise) {
     await db.entreprise.update({ where: { id: entreprise.id }, data });
   } else {

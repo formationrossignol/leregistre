@@ -9,6 +9,7 @@ import "./globals.css";
 import { Sidebar, BottomNav } from "@/components/nav";
 import { Toaster } from "@/components/ui/sonner";
 import { db } from "@/lib/db";
+import { getEntreprise } from "@/lib/actions/entreprise";
 
 export const metadata: Metadata = {
   title: "Micro ERP",
@@ -26,10 +27,11 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [clients, devis, factures] = await Promise.all([
+  const [clients, devis, factures, entreprise] = await Promise.all([
     db.client.count({ where: { archive: false } }),
     db.devis.count({ where: { corbeille: false } }),
     db.facture.count({ where: { corbeille: false } }),
+    getEntreprise(),
   ]);
 
   return (
@@ -42,7 +44,7 @@ export default async function RootLayout({
           </filter>
         </svg>
         <div className="flex min-h-screen print:block print:min-h-0">
-          <Sidebar counts={{ clients, devis, factures }} />
+          <Sidebar counts={{ clients, devis, factures }} logoUrl={entreprise.logoUrl} />
           <div className="flex-1 min-w-0 print:w-full">
             <main className="mx-auto max-w-5xl px-4 py-6 pb-20 md:pb-6 print:max-w-none print:p-0">
               {children}

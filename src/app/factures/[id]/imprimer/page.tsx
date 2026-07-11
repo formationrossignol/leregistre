@@ -3,6 +3,10 @@ import { db } from "@/lib/db";
 import { ligneTotal, ligneTva } from "@/lib/money";
 import { PrintButton } from "@/components/print-button";
 import { Money } from "@/components/money";
+import { StampBadge } from "@/components/stamp-badge";
+import { FACTURE_STATUT_TONE } from "@/lib/statuts";
+import { montantEnLettres, amountInWords } from "@/lib/nombre-lettres";
+import { DOCUMENT_LABELS, DOCUMENT_LOCALE, factureStatutLabel, modePaiementLabel } from "@/lib/i18n-document";
 
 export default async function ImprimerFacturePage({
   params,
@@ -33,115 +37,161 @@ export default async function ImprimerFacturePage({
   const totalTTC = totalHT + totalTVA;
   const nomClient =
     facture.client.societe || `${facture.client.prenom ?? ""} ${facture.client.nom}`.trim();
+  const t = DOCUMENT_LABELS[facture.langue];
+  const locale = DOCUMENT_LOCALE[facture.langue];
 
   return (
-    <div className="min-h-screen bg-neutral-200 py-8 print:min-h-0 print:bg-white print:py-0 dark:bg-neutral-800">
+    <div className="min-h-screen bg-background py-10 print:min-h-0 print:bg-white print:py-0">
       <div className="print:hidden mb-4 max-w-2xl mx-auto px-4">
         <PrintButton />
       </div>
 
-      <div className="max-w-2xl mx-auto space-y-6 bg-white text-[#2b2420] rounded-lg shadow-md p-8 print:shadow-none print:rounded-none print:p-0 print:max-w-none">
-      <header className="flex justify-between items-start border-b pb-4">
+      <div className="paper max-w-2xl mx-auto space-y-7 rounded-lg border border-border bg-card p-10 text-card-foreground print:shadow-none print:rounded-none print:border-0 print:p-0 print:max-w-none">
+        <header className="flex justify-between items-start gap-6 pb-5 border-b divider-dashed">
+          <div className="flex items-start gap-3.5">
+            {entreprise?.logoUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={entreprise.logoUrl}
+                alt=""
+                className="h-11 w-11 shrink-0 rounded-md border border-border object-contain p-1"
+              />
+            )}
+            <div>
+              <div className="font-serif text-xl">{entreprise?.nom}</div>
+              <div className="mt-1 w-8 border-t border-rule-strong" />
+              <div className="mt-2 space-y-0.5 text-sm text-ink-soft">
+                {entreprise?.adresse && <div className="whitespace-pre-line">{entreprise.adresse}</div>}
+                {entreprise?.siret && <div>SIRET : {entreprise.siret}</div>}
+                {entreprise?.email && <div>{entreprise.email}</div>}
+                {entreprise?.telephone && <div>{entreprise.telephone}</div>}
+              </div>
+            </div>
+          </div>
+          <div className="text-right shrink-0">
+            <div className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-ink-faint">
+              {t.factureTitle}
+            </div>
+            <div className="mt-1 font-serif italic text-2xl">{facture.numero}</div>
+            <div className="mt-2 space-y-0.5 text-sm text-ink-soft">
+              <div>{t.dateLabel} : {facture.date.toLocaleDateString(locale)}</div>
+              {facture.echeance && <div>{t.echeanceLabel} : {facture.echeance.toLocaleDateString(locale)}</div>}
+            </div>
+            <div className="mt-2.5 flex justify-end">
+              <StampBadge tone={facture.annulee ? "encre" : FACTURE_STATUT_TONE[facture.statut]} seed={facture.id}>
+                {facture.annulee ? t.annulee : factureStatutLabel(facture.langue, facture.statut)}
+              </StampBadge>
+            </div>
+          </div>
+        </header>
+
         <div>
-          <div className="font-serif text-lg">{entreprise?.nom}</div>
-          {entreprise?.adresse && (
-            <div className="text-sm whitespace-pre-line">{entreprise.adresse}</div>
+          <div className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-ink-faint mb-1">
+            {t.adresseA}
+          </div>
+          <div className="font-medium">{nomClient}</div>
+          {facture.client.adresse && (
+            <div className="text-sm text-ink-soft whitespace-pre-line">{facture.client.adresse}</div>
           )}
-          {entreprise?.siret && <div className="text-sm">SIRET : {entreprise.siret}</div>}
-          {entreprise?.email && <div className="text-sm">{entreprise.email}</div>}
-          {entreprise?.telephone && <div className="text-sm">{entreprise.telephone}</div>}
+          {facture.client.siret && <div className="text-sm text-ink-soft">SIRET : {facture.client.siret}</div>}
         </div>
-        <div className="text-right">
-          <div className="text-xl font-serif italic">FACTURE {facture.numero}</div>
-          <div className="text-sm">Date : {facture.date.toLocaleDateString("fr-FR")}</div>
-          {facture.echeance && (
-            <div className="text-sm">
-              Échéance : {facture.echeance.toLocaleDateString("fr-FR")}
-            </div>
-          )}
-        </div>
-      </header>
 
-      <div>
-        <div className="text-sm text-muted-foreground mb-1">Client</div>
-        <div className="font-medium">{nomClient}</div>
-        {facture.client.adresse && (
-          <div className="text-sm whitespace-pre-line">{facture.client.adresse}</div>
-        )}
-        {facture.client.siret && (
-          <div className="text-sm">SIRET : {facture.client.siret}</div>
-        )}
-      </div>
-
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b text-left">
-            <th className="py-2">Désignation</th>
-            <th className="py-2 text-right">Qté</th>
-            <th className="py-2 text-right">P.U. HT</th>
-            <th className="py-2 text-right">Remise</th>
-            {totalTVA > 0 && <th className="py-2 text-right">TVA</th>}
-            <th className="py-2 text-right">Total HT</th>
-          </tr>
-        </thead>
-        <tbody>
-          {facture.lignes.map((l) => (
-            <tr key={l.id} className="border-b divider-dashed">
-              <td className="py-2">{l.designation}</td>
-              <td className="py-2 text-right">{Number(l.quantite)}</td>
-              <td className="py-2 text-right"><Money value={l.prixUnitaire} /></td>
-              <td className="py-2 text-right">
-                {Number(l.remise) > 0 ? `${Number(l.remise)}%` : "—"}
-              </td>
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b-2 border-rule-strong text-left">
+              <th className="py-2 text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-ink-faint">
+                {t.designation}
+              </th>
+              <th className="py-2 text-right text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-ink-faint">
+                {t.qte}
+              </th>
+              <th className="py-2 text-right text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-ink-faint">
+                {t.prixUnitaireHT}
+              </th>
+              <th className="py-2 text-right text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-ink-faint">
+                {t.remise}
+              </th>
               {totalTVA > 0 && (
-                <td className="py-2 text-right">
-                  {Number(l.tauxTva) > 0 ? `${Number(l.tauxTva)}%` : "—"}
-                </td>
+                <th className="py-2 text-right text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-ink-faint">
+                  {t.tva}
+                </th>
               )}
-              <td className="py-2 text-right">
-                <Money
-                  value={ligneTotal(Number(l.quantite), Number(l.prixUnitaire), Number(l.remise))}
-                />
-              </td>
+              <th className="py-2 text-right text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-ink-faint">
+                {t.totalHT}
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {facture.lignes.map((l) => (
+              <tr key={l.id} className="border-b divider-dashed">
+                <td className="py-2.5">{l.designation}</td>
+                <td className="py-2.5 text-right font-mono tabular-nums">{Number(l.quantite)}</td>
+                <td className="py-2.5 text-right"><Money value={l.prixUnitaire} /></td>
+                <td className="py-2.5 text-right font-mono tabular-nums text-ink-soft">
+                  {Number(l.remise) > 0 ? `${Number(l.remise)}%` : "—"}
+                </td>
+                {totalTVA > 0 && (
+                  <td className="py-2.5 text-right font-mono tabular-nums text-ink-soft">
+                    {Number(l.tauxTva) > 0 ? `${Number(l.tauxTva)}%` : "—"}
+                  </td>
+                )}
+                <td className="py-2.5 text-right">
+                  <Money
+                    value={ligneTotal(Number(l.quantite), Number(l.prixUnitaire), Number(l.remise))}
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
-      <div className="space-y-1">
-        <div className="flex justify-end gap-4 text-sm">
-          <span className="text-muted-foreground">Total HT</span>
-          <Money value={totalHT} />
-        </div>
-        {totalTVA > 0 ? (
-          <div className="flex justify-end gap-4 text-sm">
-            <span className="text-muted-foreground">TVA</span>
-            <Money value={totalTVA} />
-          </div>
-        ) : (
-          facture.mentionTva && (
-            <div className="flex justify-end text-xs text-muted-foreground">
-              {facture.mentionTva}
+        <div className="flex justify-end">
+          <div className="w-full max-w-56 space-y-1.5">
+            <div className="flex justify-between text-sm">
+              <span className="text-ink-soft">{t.totalHT}</span>
+              <Money value={totalHT} />
             </div>
-          )
-        )}
-        <div className="flex justify-end items-baseline gap-4 text-lg">
-          <span className="font-serif">Total TTC</span>
-          <Money value={totalTTC} className="font-semibold text-xl" />
+            {totalTVA > 0 ? (
+              <div className="flex justify-between text-sm">
+                <span className="text-ink-soft">{t.tva}</span>
+                <Money value={totalTVA} />
+              </div>
+            ) : (
+              facture.mentionTva && (
+                <div className="text-right text-xs text-ink-faint">{facture.mentionTva}</div>
+              )
+            )}
+            <div className="flex justify-between items-baseline border-t-[3px] border-double border-rule-strong pt-2">
+              <span className="font-serif italic text-lg">{t.totalTTC}</span>
+              <Money value={totalTTC} className="text-xl font-semibold text-primary" />
+            </div>
+          </div>
         </div>
-      </div>
 
-      <div className="border-t pt-3 space-y-1 text-xs text-muted-foreground">
-        {facture.modePaiement && <div>Mode de règlement : {facture.modePaiement}</div>}
-        {facture.penalitesRetard && <div>{facture.penalitesRetard}</div>}
-        {facture.indemniteForfaitaire && (
-          <div>
-            Indemnité forfaitaire pour frais de recouvrement en cas de retard de paiement :
-            40 €.
+        {totalTTC > 0 && (
+          <div className="border-t border-border pt-4 text-right font-serif text-sm italic text-ink-soft">
+            {t.arreteFacture} {facture.langue === "EN" ? amountInWords(totalTTC) : montantEnLettres(totalTTC)}.
           </div>
         )}
-        {entreprise?.mentionsLegales && <div>{entreprise.mentionsLegales}</div>}
-      </div>
+
+        {(facture.modePaiement ||
+          facture.penalitesRetard ||
+          facture.indemniteForfaitaire ||
+          entreprise?.mentionsLegales) && (
+          <div className="border-t border-border pt-4 space-y-1 text-xs leading-relaxed text-ink-faint">
+            {facture.modePaiement && (
+              <div>{t.modeReglement} : {modePaiementLabel(facture.langue, facture.modePaiement)}</div>
+            )}
+            {facture.penalitesRetard && <div>{facture.penalitesRetard}</div>}
+            {facture.indemniteForfaitaire && (
+              <div>
+                Indemnité forfaitaire pour frais de recouvrement en cas de retard de paiement :
+                40 €.
+              </div>
+            )}
+            {entreprise?.mentionsLegales && <div>{entreprise.mentionsLegales}</div>}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { updateEntreprise, type EntrepriseFormState } from "@/lib/actions/entreprise";
 import type { Entreprise } from "@/generated/prisma/client";
@@ -25,16 +25,38 @@ const ACTIVITE_LABELS: Record<string, string> = {
 
 const initialState: EntrepriseFormState = {};
 
+const LOGO_MAX_BYTES = 500 * 1024;
+
 export function EntrepriseForm({ entreprise }: { entreprise: Entreprise }) {
   const [state, formAction, pending] = useActionState(
     updateEntreprise,
     initialState
   );
+  const [logoUrl, setLogoUrl] = useState(entreprise.logoUrl ?? "");
+  const [logoInputKey, setLogoInputKey] = useState(0);
 
   useEffect(() => {
     if (state.success) toast.success("Paramètres enregistrés");
     if (state.error) toast.error(state.error);
   }, [state]);
+
+  function handleLogoChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > LOGO_MAX_BYTES) {
+      toast.error("Logo trop lourd (500 Ko maximum) — réduisez l'image et réessayez.");
+      e.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setLogoUrl(reader.result as string);
+    reader.readAsDataURL(file);
+  }
+
+  function removeLogo() {
+    setLogoUrl("");
+    setLogoInputKey((k) => k + 1);
+  }
 
   return (
     <form action={formAction} className="space-y-6">
@@ -76,6 +98,40 @@ export function EntrepriseForm({ entreprise }: { entreprise: Entreprise }) {
               type="email"
               defaultValue={entreprise.email ?? ""}
             />
+          </div>
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="logo">Logo</Label>
+            <input type="hidden" name="logoUrl" value={logoUrl} />
+            <div className="flex items-center gap-3">
+              {logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={logoUrl}
+                  alt="Logo de l'entreprise"
+                  className="h-12 w-12 shrink-0 rounded-md border border-border bg-card object-contain p-1"
+                />
+              ) : (
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-dashed border-rule-strong text-[0.65rem] text-ink-faint">
+                  Aucun
+                </div>
+              )}
+              <Input
+                key={logoInputKey}
+                id="logo"
+                type="file"
+                accept="image/png,image/jpeg,image/svg+xml"
+                onChange={handleLogoChange}
+                className="max-w-64"
+              />
+              {logoUrl && (
+                <Button type="button" variant="ghost" size="sm" onClick={removeLogo}>
+                  Retirer
+                </Button>
+              )}
+            </div>
+            <p className="text-xs text-ink-faint">
+              PNG, JPEG ou SVG, 500 Ko maximum. Repris sur les factures, devis et le catalogue produits.
+            </p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="activiteType">Type d&apos;activité</Label>

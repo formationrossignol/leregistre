@@ -64,7 +64,7 @@ export default async function FactureDetailPage({
     ? `mailto:${facture.client.email}?subject=${encodeURIComponent(
         `Facture ${facture.numero}`
       )}&body=${encodeURIComponent(
-        `Bonjour,\n\nVeuillez trouver ci-joint la facture ${facture.numero} d'un montant de ${formatEUR(totalTTC)}.\n\nCordialement.`
+        `Bonjour,\n\nVeuillez trouver la facture ${facture.numero} d'un montant de ${formatEUR(totalTTC)} (pensez à joindre le PDF via le bouton « PDF / imprimer » avant l'envoi).\n\nCordialement.`
       )}`
     : undefined;
 
@@ -72,7 +72,14 @@ export default async function FactureDetailPage({
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-serif">{facture.numero}</h1>
+          <h1 className="text-2xl font-serif">
+            {facture.numero}
+            {facture.importee && (
+              <span className="ml-2 align-middle text-[0.65rem] font-sans font-semibold uppercase tracking-wider text-ink-faint">
+                Importée
+              </span>
+            )}
+          </h1>
           <p className="text-sm text-muted-foreground">
             <Link href={`/clients/${facture.client.id}`} className="hover:underline">
               {nomClient}

@@ -7,6 +7,7 @@ import {
   dupliquerProduit,
   renommerProduit,
 } from "@/lib/actions/produits";
+import { getEntreprise } from "@/lib/actions/entreprise";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -57,7 +58,7 @@ export default async function ProduitsPage({
       }
     : {};
 
-  const [total, produits] = await Promise.all([
+  const [total, produits, entreprise] = await Promise.all([
     db.produit.count({ where }),
     db.produit.findMany({
       where,
@@ -65,6 +66,7 @@ export default async function ProduitsPage({
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     }),
+    getEntreprise(),
   ]);
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -80,11 +82,21 @@ export default async function ProduitsPage({
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl">Produits & prestations</h1>
-          <p className="text-sm text-muted-foreground">
-            {total} article{total > 1 ? "s" : ""}
-          </p>
+        <div className="flex items-center gap-3">
+          {entreprise.logoUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={entreprise.logoUrl}
+              alt=""
+              className="h-9 w-9 shrink-0 rounded-md border border-border bg-card object-contain p-1"
+            />
+          )}
+          <div>
+            <h1 className="text-3xl">Produits & prestations</h1>
+            <p className="text-sm text-muted-foreground">
+              {total} article{total > 1 ? "s" : ""}
+            </p>
+          </div>
         </div>
         <Button asChild size="sm">
           <Link href="/produits/nouveau">

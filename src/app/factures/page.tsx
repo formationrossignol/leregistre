@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Upload } from "lucide-react";
 import { db } from "@/lib/db";
 import {
   dupliquerFacture,
@@ -95,12 +95,20 @@ export default async function FacturesPage({
             {total} facture{total > 1 ? "s" : ""}
           </p>
         </div>
-        <Button asChild size="sm">
-          <Link href="/factures/nouveau">
-            <Plus className="size-4" />
-            Nouvelle
-          </Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button asChild size="sm" variant="outline">
+            <Link href="/factures/importer">
+              <Upload className="size-4" />
+              Importer
+            </Link>
+          </Button>
+          <Button asChild size="sm">
+            <Link href="/factures/nouveau">
+              <Plus className="size-4" />
+              Nouvelle
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -177,6 +185,11 @@ export default async function FacturesPage({
                   <TableRow key={f.id} className={f.annulee ? "opacity-60" : ""}>
                     <TableCell className="pl-6 font-mono text-ink-soft">
                       <Link href={`/factures/${f.id}`}>{f.numero}</Link>
+                      {f.importee && (
+                        <span className="ml-1.5 text-[0.6rem] font-sans uppercase tracking-wider text-ink-faint">
+                          Importée
+                        </span>
+                      )}
                     </TableCell>
                     <TableCell className="font-medium">
                       <Link href={`/factures/${f.id}`}>

@@ -22,6 +22,7 @@ const factureSchema = z.object({
   modePaiement: z
     .enum(["VIREMENT", "CARTE", "CHEQUE", "ESPECES", "PRELEVEMENT", "AUTRE"])
     .optional(),
+  langue: z.enum(["FR", "EN"]).default("FR"),
   lignes: z.string().transform((s, ctx) => {
     try {
       const parsed = JSON.parse(s);
@@ -61,6 +62,7 @@ export async function createFacture(
     date: formData.get("date"),
     echeance: formData.get("echeance") || undefined,
     modePaiement: formData.get("modePaiement") || undefined,
+    langue: formData.get("langue") || undefined,
     lignes: formData.get("lignes"),
   });
 
@@ -83,6 +85,7 @@ export async function createFacture(
       date: new Date(parsed.data.date),
       echeance: parsed.data.echeance ? new Date(parsed.data.echeance) : undefined,
       modePaiement: parsed.data.modePaiement,
+      langue: parsed.data.langue,
       tvaApplicable: entreprise?.tvaApplicable ?? false,
       mentionTva: entreprise?.tvaApplicable
         ? undefined
@@ -258,6 +261,7 @@ export async function dupliquerFacture(id: string) {
       numero,
       clientId: original.clientId,
       modePaiement: original.modePaiement,
+      langue: original.langue,
       tvaApplicable: entreprise?.tvaApplicable ?? false,
       mentionTva: entreprise?.tvaApplicable
         ? undefined

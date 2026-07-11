@@ -18,6 +18,7 @@ const devisSchema = z.object({
   clientId: z.string().min(1, "Client requis"),
   date: z.string().min(1),
   dateValidite: z.string().optional(),
+  langue: z.enum(["FR", "EN"]).default("FR"),
   notes: z.string().optional(),
   lignes: z.string().transform((s, ctx) => {
     try {
@@ -57,6 +58,7 @@ export async function createDevis(
     clientId: formData.get("clientId"),
     date: formData.get("date"),
     dateValidite: formData.get("dateValidite") || undefined,
+    langue: formData.get("langue") || undefined,
     notes: formData.get("notes") || undefined,
     lignes: formData.get("lignes"),
   });
@@ -74,6 +76,7 @@ export async function createDevis(
       dateValidite: parsed.data.dateValidite
         ? new Date(parsed.data.dateValidite)
         : undefined,
+      langue: parsed.data.langue,
       notes: parsed.data.notes,
       lignes: {
         create: parsed.data.lignes.map((l, i) => ({
@@ -101,6 +104,7 @@ export async function updateDevis(
     clientId: formData.get("clientId"),
     date: formData.get("date"),
     dateValidite: formData.get("dateValidite") || undefined,
+    langue: formData.get("langue") || undefined,
     notes: formData.get("notes") || undefined,
     lignes: formData.get("lignes"),
   });
@@ -119,6 +123,7 @@ export async function updateDevis(
         dateValidite: parsed.data.dateValidite
           ? new Date(parsed.data.dateValidite)
           : undefined,
+        langue: parsed.data.langue,
         notes: parsed.data.notes,
         lignes: {
           create: parsed.data.lignes.map((l, i) => ({
@@ -162,6 +167,7 @@ export async function dupliquerDevis(id: string) {
       clientId: original.clientId,
       date: new Date(),
       dateValidite: original.dateValidite,
+      langue: original.langue,
       notes: original.notes,
       lignes: {
         create: original.lignes.map((l) => ({
@@ -200,6 +206,7 @@ export async function transformerEnFacture(id: string) {
       numero,
       clientId: devis.clientId,
       devisId: devis.id,
+      langue: devis.langue,
       tvaApplicable: entreprise?.tvaApplicable ?? false,
       mentionTva: entreprise?.tvaApplicable
         ? undefined

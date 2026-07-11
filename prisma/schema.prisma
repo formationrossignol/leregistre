@@ -40,6 +40,26 @@ enum ModePaiement {
   AUTRE
 }
 
+enum Langue {
+  FR
+  EN
+}
+
+enum ModeleType {
+  FACTURE
+  DEVIS
+  TOUS
+}
+
+model Modele {
+  id        String     @id @default(cuid())
+  nom       String
+  type      ModeleType @default(TOUS)
+  lignes    Json
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
 model Entreprise {
   id             String       @id @default(cuid())
   nom            String
@@ -103,6 +123,7 @@ model Devis {
   date         DateTime    @default(now())
   dateValidite DateTime?
   statut       DevisStatut @default(BROUILLON)
+  langue       Langue      @default(FR)
   notes        String?
   signatureUrl String?
   signeAt      DateTime?
@@ -139,11 +160,13 @@ model Facture {
   echeance       DateTime?
   modePaiement   ModePaiement?
   statut         FactureStatut @default(NON_PAYE)
+  langue         Langue        @default(FR)
   tvaApplicable  Boolean       @default(false)
   mentionTva     String? // "TVA non applicable, art. 293 B du CGI" si applicable
   penalitesRetard String?
   indemniteForfaitaire Boolean @default(false) // 40€ B2B uniquement
   annulee        Boolean       @default(false)
+  importee       Boolean       @default(false) // créée via l'import CSV/PDF, numéro non auto-généré
   corbeille      Boolean       @default(false) // archivage (non destructif, numéro/données conservés)
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt

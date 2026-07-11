@@ -15,13 +15,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
-import { LignesEditor, type LigneEditable, type ProduitOption } from "@/components/lignes-editor";
+import { LignesEditor, type LigneEditable, type ProduitOption, type ModeleOption } from "@/components/lignes-editor";
 
 const initialState: DevisFormState = {};
 
 export function DevisForm({
   clients,
   produits,
+  modeles = [],
   defaultClientId,
   devis,
   action,
@@ -29,11 +30,13 @@ export function DevisForm({
 }: {
   clients: { id: string; nom: string; prenom: string | null; societe: string | null }[];
   produits: ProduitOption[];
+  modeles?: ModeleOption[];
   defaultClientId?: string;
   devis?: {
     clientId: string;
     date: Date;
     dateValidite: Date | null;
+    langue?: string;
     notes: string | null;
     lignes: LigneEditable[];
   };
@@ -93,6 +96,18 @@ export function DevisForm({
               defaultValue={devis?.dateValidite?.toISOString().slice(0, 10) ?? ""}
             />
           </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="langue">Langue du document</Label>
+            <Select name="langue" defaultValue={devis?.langue ?? "FR"}>
+              <SelectTrigger id="langue" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="FR">Français</SelectItem>
+                <SelectItem value="EN">English</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
           </div>
         </CardContent>
       </Card>
@@ -106,6 +121,7 @@ export function DevisForm({
             name="lignes"
             initialLignes={devis?.lignes}
             produits={produits}
+            modeles={modeles}
             documentType="devis"
           />
         </CardContent>

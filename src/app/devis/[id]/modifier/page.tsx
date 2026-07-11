@@ -35,6 +35,7 @@ export default async function ModifierDevisPage({
           clientId: devis.clientId,
           date: devis.date,
           dateValidite: devis.dateValidite,
+          langue: devis.langue,
           notes: devis.notes,
           lignes: devis.lignes
             .sort((a, b) => a.ordre - b.ordre)
